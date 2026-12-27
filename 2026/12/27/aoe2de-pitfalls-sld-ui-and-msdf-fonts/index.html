@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治 | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="在 AoE2: DE 里做完整的大修模组，数据层跑通只是第一步。一旦进入自研 3D 精灵（SLD）、图标、文明徽章、多语种文本和中文字库阶段，游戏客户端会甩出大量底层坑：单位死后在地上抽搐、建筑点不中也没有战损效果、科技树图标空白、打原版排位右上角冒出战国盾徽，甚至最离谱的——游戏自带中文字库里连 「秦」 字都没有，局内直接显示成 ?，中文全角括号 （） 显示成豆腐块 □。 这篇记录美术、UI 与">
+<meta property="og:type" content="article">
+<meta property="og:title" content="《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治">
+<meta property="og:url" content="http://example.com/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="在 AoE2: DE 里做完整的大修模组，数据层跑通只是第一步。一旦进入自研 3D 精灵（SLD）、图标、文明徽章、多语种文本和中文字库阶段，游戏客户端会甩出大量底层坑：单位死后在地上抽搐、建筑点不中也没有战损效果、科技树图标空白、打原版排位右上角冒出战国盾徽，甚至最离谱的——游戏自带中文字库里连 「秦」 字都没有，局内直接显示成 ?，中文全角括号 （） 显示成豆腐块 □。 这篇记录美术、UI 与">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-27T13:57:00.000Z">
+<meta property="article:modified_time" content="2026-12-27T14:13:05.104Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="AoE2:DE">
+<meta property="article:tag" content="踩坑记录">
+<meta property="article:tag" content="SLD格式">
+<meta property="article:tag" content="MSDF字体">
+<meta property="article:tag" content="UI开发">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-aoe2de-pitfalls-sld-ui-and-msdf-fonts" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/" class="article-date">
+  <time class="dt-published" datetime="2026-12-27T13:57:00.000Z" itemprop="datePublished">2026-12-27</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/AoE2-Mod/">AoE2 Mod</a>►<a class="article-category-link" href="/categories/AoE2-Mod/%E8%B8%A9%E5%9D%91%E4%B8%8E%E6%8E%92%E9%9A%9C/">踩坑与排障</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>在 AoE2: DE 里做完整的大修模组，数据层跑通只是第一步。一旦进入自研 3D 精灵（SLD）、图标、文明徽章、多语种文本和中文字库阶段，游戏客户端会甩出大量底层坑：单位死后在地上抽搐、建筑点不中也没有战损效果、科技树图标空白、打原版排位右上角冒出战国盾徽，甚至最离谱的——游戏自带中文字库里连 <strong>「秦」</strong> 字都没有，局内直接显示成 <code>?</code>，中文全角括号 <code>（）</code> 显示成豆腐块 <code>□</code>。</p>
+<p>这篇记录美术、UI 与字体层踩过的 6 个硬核问题和对应的二进制级解法。</p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>《战国七雄》AoE2: DE 模组开发复盘系列目录</strong></p>
+<ul>
+<li><strong>实现成果（上）</strong>：<a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">3+1 解耦架构、7 国文明与视听成果</a></li>
+<li><strong>实现成果（下）</strong>：<a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/">5 章史诗战役与全栈自研工程工具链</a></li>
+<li><strong>踩坑与排障（一）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/">数据层：Genie VER 8.9 <code>.dat</code> 7 个静默失效深坑</a></li>
+<li><strong>踩坑与排障（二）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/">美术、UI 与字体：SLDX v4、双格式图标、排位角标与 MSDF 中文缺字</a>（本文）</li>
+<li><strong>踩坑与排障（三）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">战役、触发器、XS 与 AI：从永久冻结软锁到 ERR6002 与防崩守卫</a></li>
+<li><strong>踩坑与排障（四）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-engineering-build-and-qa/">工程化与发布：UID 级联漂移、松散文件阴影与 3 层自动化审计</a></li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="坑-1：原版中文字库缺「秦」字，且全角括号-（）-Baked-成豆腐块-□"><a href="#坑-1：原版中文字库缺「秦」字，且全角括号-（）-Baked-成豆腐块-□" class="headerlink" title="坑 1：原版中文字库缺「秦」字，且全角括号 （）  Baked 成豆腐块 □"></a>坑 1：原版中文字库缺「秦」字，且全角括号 <code>（）</code>  Baked 成豆腐块 <code>□</code></h2><p><strong>现象</strong><br>进游戏测试战国七雄和战役对话时，屏幕上出现一堆刺眼的 <code>?</code> 和 <code>□</code>——连文明名「秦国」的 <strong>「秦」</strong> 字在部分界面都成了 <code>?</code>，对话里常用的 <code>【】</code> 和 <code>（）</code> 不是 <code>?</code> 就是实心方框。</p>
+<p><strong>根因排查</strong><br>直接写脚本解析 AoE2: DE 安装目录下原版的 <code>combined.box</code> 和 <code>combined_sansserif.box</code>（<code>version=2, npages=6, px=64.0</code>，共 <code>7,755</code> 个字形条目），发现原版 MSDF 图集存在<strong>两类缺陷</strong>：</p>
+<ol>
+<li><strong>彻底缺字（显示 <code>?</code>）</strong>：图集里根本没有 <code>秦</code>、<code>轲</code>、<code>嬴</code>、<code>翦</code>、<code>樊</code>、<code>蓟</code>、<code>郸</code>、<code>雁</code>、<code>渤</code>、<code>【</code>、<code>】</code>、<code>薊</code>、<code>訣</code>、<code>軻</code>、<code>鄲</code> 等大量先秦&#x2F;历史常用字。</li>
+<li><strong>伪收录豆腐块（显示 <code>□</code>）</strong>：<code>（</code>、<code>）</code> 等共 15 个码点虽然在 <code>.box</code> 索引表里存在，但它们的 UV 坐标全部指向图集里同一个<strong>豆腐块占位矩形</strong>！单纯检查 <code>ord(ch) in entries</code> 根本查不出来。</li>
+</ol>
+<p><strong>解法：双保险（MSDF Page 5 无损补丁 + 文本库双集审计）</strong></p>
+<ol>
+<li><strong>编写纯 Python MSDF 字库补丁器 (<code>build_ws_font_patch.py</code>)</strong>：<ul>
+<li>解析原版图集第 6 页（Page 5，<code>combined_0005.dds</code> &#x2F; <code>combined_sansserif_0005.dds</code>，<code>2048×2048</code>、12 级 Mipmap、BGRA32，精确大小 <code>22,369,748</code> 字节），发现底部留有完全空白的像素带。</li>
+<li>从 <code>MicrosoftYaHei.ttf</code> 用 <code>fontTools</code> 展平矢量轮廓（弦误差 <code>&lt; 0.02px</code>），按精确反推标定的原版常量渲染欧氏有向距离场（与原版全部 5,559 个 CJK 字形的残差校准到 <code>MAE &lt; 0.45 / 255</code>）：<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">CJK_ADVANCE = <span class="number">47.734432220458984</span></span><br><span class="line">XO_BIAS     = <span class="number">2.6815</span></span><br><span class="line">YO_BASELINE = <span class="number">34.53125</span></span><br><span class="line">PXRANGE     = <span class="number">3.0</span></span><br></pre></td></tr></table></figure></li>
+<li>仅将缺失字与豆腐块字形紧密打包进 Page 5 底部空带（写之前逐像素断言目标区全空），用精确 <code>2×2</code> 盒式滤波重算受影响行的 Mipmap 1–11 级，并重写排序后的 <code>.box</code> 与 <code>.txt</code>。原版 <code>7,733+</code> 个有效字形一比特不改，<code>npages=6</code> 保持不变，100% 排位安全。</li>
+</ul>
+</li>
+<li><strong>对两套字体都检测豆腐块 + 兼顾无补丁回退场景</strong>：<ul>
+<li>除了靠 MSDF 补丁覆盖 <code>【】秦（）</code> 等核心字符外，审计器同时对战役正文和 <code>tribe_name</code> 做双集合核验，尽量把非必需生僻字替换成原版字库自带汉字，做到即使在极端场景下回退到原版字库也几乎不缺字。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="坑-2：Windows-NTFS-文件名大小写陷阱导致字体-DDS-不生效"><a href="#坑-2：Windows-NTFS-文件名大小写陷阱导致字体-DDS-不生效" class="headerlink" title="坑 2：Windows NTFS 文件名大小写陷阱导致字体 DDS 不生效"></a>坑 2：Windows NTFS 文件名大小写陷阱导致字体 DDS 不生效</h2><p><strong>现象</strong><br>字体补丁明明写进去了，<code>.box</code> 已经更新，进游戏后新补的字却一片透明或仍不显示。</p>
+<p><strong>根因</strong><br>早期输出文件名写成了大写扩展名 <code>combined_0005.DDS</code>，后来代码改成小写 <code>combined_0005.dds</code> 直接覆写。但在 Windows NTFS 上，对已存在文件直接覆写<strong>不会修改磁盘上的原始大小写</strong>！而 <code>AoE2DE_s.exe</code> 内部按 <code>%s_%04d.dds</code> 严格匹配小写 <code>.dds</code> 路径。</p>
+<p><strong>解法</strong><br>写入 <code>.dds</code> 与拷贝部署前，显式先 <code>unlink()</code> 删除旧文件，再创建新的小写 <code>.dds</code> 文件：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">dds_dst = first_dir / <span class="string">f&quot;<span class="subst">&#123;prefix&#125;</span>_<span class="subst">&#123;PAGE_IDX:04d&#125;</span>.dds&quot;</span></span><br><span class="line"><span class="keyword">if</span> dds_dst.exists():</span><br><span class="line">    dds_dst.unlink()  <span class="comment"># 强制 NTFS 刷新磁盘文件名大小写</span></span><br><span class="line">dds_dst.write_bytes(<span class="built_in">bytes</span>(dds))</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="坑-3：自研-SLDX-v4-建筑无法点选、缺少战损层、尸体鬼畜循环"><a href="#坑-3：自研-SLDX-v4-建筑无法点选、缺少战损层、尸体鬼畜循环" class="headerlink" title="坑 3：自研 SLDX v4 建筑无法点选、缺少战损层、尸体鬼畜循环"></a>坑 3：自研 SLDX v4 建筑无法点选、缺少战损层、尸体鬼畜循环</h2><p><strong>现象</strong><br>第一版 C# 渲染出的自定义建筑和兵种 SLD 进游戏后出现三个视觉&#x2F;交互问题：</p>
+<ol>
+<li>奇观和修道院模型能看见，但鼠标点击建筑本体经常点不中（或者选框位置很怪）。</li>
+<li>建筑掉血后没有任何焦痕&#x2F;破损变化。</li>
+<li>兵种和英雄阵亡后，尸体动画在地上反复抽搐循环。</li>
+</ol>
+<p><strong>根因与二进制级解法</strong></p>
+<ol>
+<li><strong>逆向实现位精确 SLDX v4 <code>Layer 0x04</code>（1-bit 4×4 像素命中遮罩）</strong>：<br>AoE2: DE 判定鼠标点击建筑&#x2F;单位不是简单看外接矩形，而是读取 SLD 帧中的 <code>Layer 0x04</code>。逆向对比 Build 188329 原版 SLD 验证出其 100% 位精确格式（已固化在 <code>patch_sld_hitmask.py</code> 与 <code>WsBuildingSldCompiler.cs</code> 中）：<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">uint32 content_len          // 未对齐内容长度（磁盘按 4 字节补齐）</span><br><span class="line">uint8  0x05, uint8 0x00     // 固定层头标记</span><br><span class="line">uint16 row_offsets[bh]      // 每个 4px 块行的起始偏移（相对 6 + bh*2）</span><br><span class="line">每行按 RLE 编码（初始 prev = 0x0000）：</span><br><span class="line">  cmd &lt; 0x80 : 重复 prev 共 cmd 次（单字节最多 127）</span><br><span class="line">  cmd &gt;= 0x80: 紧跟 (cmd &amp; 0x7F) 个 uint16 LE 4×4 透明度位掩码（bit py*4+px = 不透明），更新 prev</span><br></pre></td></tr></table></figure>
+直接从 <code>Layer 0x01</code>（主图 BC1）提取每块透明度位掩码生成 <code>Layer 0x04</code>，并做严格逐帧往返解码校验。</li>
+<li><strong>补齐 <code>Layer 0x08</code>（战损 BC1 图层）与 <code>u3 = 0x000000FF</code></strong>：<br>建筑 SLD 采用完整的 5 层 <code>ftype = 0x1F</code>（<code>0x01</code> 主图 BC1 + <code>0x02</code> 阴影 BC4 + <code>0x04</code> 命中遮罩 + <code>0x08</code> 焦痕战损 BC1 + <code>0x10</code> 玩家色 BC4）。注意 <code>Layer 0x08</code> 的布局与 <code>Layer 0x01</code> 相同，但<strong>必须省略 8 字节 bbox 头</strong>，直接从 <code>flag(u8)</code> 开始。同时全部自定义军用&#x2F;英雄 SLD 的头字段 <code>u3</code> 须设为 <code>0x000000FF</code> 以保证透明度&#x2F;玩家色通道正确。</li>
+<li><strong>尸体防抽搐与自动清理</strong>：<br>所有自定义兵种与英雄的 <code>death</code> 和 <code>decay</code> 图形在 <code>.dat</code> 中必须设 <code>sequence_type = 11</code>（播放一遍后定格在最后一帧），且独立尸体单位（<code>_D</code>）配置 <code>30.0s</code> 腐烂清理周期。</li>
+<li><strong>帧数硬校验</strong>：<br>SLD 二进制头的总帧数必须严格等于 <code>.dat</code> 中 <code>frames * angle_count</code>，否则游戏里切方向直接错帧或闪退。</li>
+</ol>
+<hr>
+<h2 id="坑-4：UI-图标只做-dds-或只做-png，导致一半界面空白"><a href="#坑-4：UI-图标只做-dds-或只做-png，导致一半界面空白" class="headerlink" title="坑 4：UI 图标只做 .dds 或只做 .png，导致一半界面空白"></a>坑 4：UI 图标只做 <code>.dds</code> 或只做 <code>.png</code>，导致一半界面空白</h2><p><strong>现象</strong><br>只放了 <code>.dds</code> 图标时，局内下方生产栏显示正常，但按 <code>F2</code> 打开科技树或者在大厅浏览时图标全空；只放 <code>.png</code> 时则正好反过来。</p>
+<p><strong>根因</strong><br>AoE2: DE 的两套渲染管线分别读不同路径和格式：</p>
+<ul>
+<li><strong>局内 HUD</strong>：读 <code>widgetui/textures/ingame/units/&lt;id:03d&gt;_50730.dds</code>，且要求为<strong>非压缩 RGBA32</strong>（精确大小 <code>262,272</code> 字节）。</li>
+<li><strong>科技树 &#x2F; WPFG 菜单</strong>：读 <code>resources/_common/wpfg/resources/uniticons/&lt;id:03d&gt;_50730.png</code>（RGB&#x2F;RGBA PNG）。</li>
+</ul>
+<p><strong>解法</strong><br>图标构建器 <code>WsIconBuilder</code> 对全部 36 个自定义 <code>icon_id</code> 成对生成 <code>.dds</code>（校验精确 <code>262,272 B</code>）与 <code>.png</code>，验收脚本逐一核对两处路径成对存在。</p>
+<hr>
+<h2 id="坑-5：局内角标硬编码槽位文件名，导致主-UI-包污染原版排位赛"><a href="#坑-5：局内角标硬编码槽位文件名，导致主-UI-包污染原版排位赛" class="headerlink" title="坑 5：局内角标硬编码槽位文件名，导致主 UI 包污染原版排位赛"></a>坑 5：局内角标硬编码槽位文件名，导致主 UI 包污染原版排位赛</h2><p><strong>现象</strong><br>为了支持常驻启用 UI Mod 也能安心打原版排位，我们把大厅、选人界面、科技树按钮的徽章全都放到了自定义无冲突路径（<code>ws_&lt;slug&gt;_*</code>），并通过 Data Mod 的 <code>civilizations.json</code> 指向它们——原版排位大厅 100% 干净。但进对局之后，<strong>右上角科技树盾徽、右下角得分栏小图标、左下角底栏水墨印</strong>居然还是原版槽位图标，一旦塞进主 UI Mod，打原版排位选到高丽&#x2F;维京&#x2F;凯尔特时右上角就会错显成秦&#x2F;齐&#x2F;魏！</p>
+<p><strong>根因</strong><br>AoE2: DE 局内 HUD 角标（如 <code>widgetui/textures/ingame/icons/civ_techtree_buttons/menu_techtree_&lt;slot&gt;.png</code>、<code>_hover.png</code>、<code>_pressed.png</code> 及 <code>widgetui/textures/menu/civs/&lt;slot&gt;.png</code>）是<strong>按原版文明槽位名硬编码从已启用的 UI 类 Mod 加载的</strong>，不受 Data Mod 选房切换控制。</p>
+<p><strong>解法：拆出第 4 个 0.78 MB 可选包 <code>Seven_Warring_States_HUD_Emblems</code></strong></p>
+<ul>
+<li>主 UI 包（<code>82.46 MB</code>）<strong>严禁</strong>包含任何覆盖原版槽位文件名的 <code>widgetui</code> 或 <code>wpfg</code> 徽章（由审计脚本强制检查「排位纯净度零泄露」）。</li>
+<li>将 35 张局内角标单独打包成 0.78 MB 的 <code>Seven_Warring_States_HUD_Emblems</code>。玩战国七雄时勾选它，打原版排位只需在 Mod 管理器取消勾选这一个小包，82 MB 的主 UI 包和战役包可以永久常驻不动。</li>
+</ul>
+<hr>
+<h2 id="坑-6：字符串表混入一条裸换行，整张表被引擎静默抛弃"><a href="#坑-6：字符串表混入一条裸换行，整张表被引擎静默抛弃" class="headerlink" title="坑 6：字符串表混入一条裸换行，整张表被引擎静默抛弃"></a>坑 6：字符串表混入一条裸换行，整张表被引擎静默抛弃</h2><p><strong>现象</strong><br>往 <code>key-value-modded-strings-utf8.txt</code> 新增几条战役长对话后，进游戏突然发现<strong>不仅新加的对话没了，连之前好好的 7 个文明名称和兵种说明全都变成原版或乱码数字</strong>！</p>
+<p><strong>根因</strong><br>AoE2: DE 解析 <code>key-value-modded-strings-utf8.txt</code> 时要求严格的一行一条 <code>&lt;数字ID&gt; &quot;&lt;文本&gt;&quot;</code>，内部换行必须写成转义 <code>\n</code>。一旦某一行不小心带入了未转义的真实换行符或者未转义双引号，解析器会直接判定文件损坏并<strong>整张表丢弃</strong>！</p>
+<p><strong>解法</strong><br>所有字符串由构建脚本统一合并生成（自动转义 <code>\n</code> 与 <code>&quot;</code>），并在 Tier 1 与 Tier 3 校验器里逐行做严格正则 <code>^(\d+)\s+&quot;(.*)&quot;$</code> 断言，同时断言 <code>zh</code> &#x2F; <code>tw</code> &#x2F; <code>en</code> 三语键集合完全相等（<code>448 == 448 == 448</code>）。</p>
+<hr>
+<p>下一篇进入最刺激也最容易出软锁的领域：<strong>5 章战役、触发器、XS 脚本编译器和 <code>.per</code> AI 排障实录</strong>，以及为了彻底消灭「忘选数据包直接开战役闪退」而设计的防崩守卫架构。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/" data-id="cmy5xhv9u0006lkur9ldl206d" data-title="《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AoE2-DE/" rel="tag">AoE2:DE</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/MSDF%E5%AD%97%E4%BD%93/" rel="tag">MSDF字体</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/SLD%E6%A0%BC%E5%BC%8F/" rel="tag">SLD格式</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/UI%E5%BC%80%E5%8F%91/" rel="tag">UI开发</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" rel="tag">踩坑记录</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          《帝国时代2：决定版》踩坑实录（一）：Genie VER 8.9 数据层的 7 个静默失效深坑
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Categories</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/">AoE2 Mod</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/%E5%AE%9E%E7%8E%B0%E6%88%90%E6%9E%9C/">实现成果</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/%E8%B8%A9%E5%9D%91%E4%B8%8E%E6%8E%92%E9%9A%9C/">踩坑与排障</a></li></ul></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tags</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI%E8%84%9A%E6%9C%AC/" rel="tag">AI脚本</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AoE2-DE/" rel="tag">AoE2:DE</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Caddy/" rel="tag">Caddy</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Genie%E5%BC%95%E6%93%8E/" rel="tag">Genie引擎</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/MSDF%E5%AD%97%E4%BD%93/" rel="tag">MSDF字体</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Mod%E5%BC%80%E5%8F%91/" rel="tag">Mod开发</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/QA%E5%AE%A1%E8%AE%A1/" rel="tag">QA审计</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/RustDesk/" rel="tag">RustDesk</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SLD%E6%A0%BC%E5%BC%8F/" rel="tag">SLD格式</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/UI%E5%BC%80%E5%8F%91/" rel="tag">UI开发</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/WebSocket/" rel="tag">WebSocket</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Wi-Fi/" rel="tag">Wi-Fi</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Windows/" rel="tag">Windows</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XS%E8%84%9A%E6%9C%AC/" rel="tag">XS脚本</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/dat%E8%A7%A3%E6%9E%90/" rel="tag">dat解析</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" rel="tag">工具链</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" rel="tag">工程化</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" rel="tag">成果总结</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" rel="tag">战国七雄</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" rel="tag">战役制作</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E6%98%8E%E6%9C%BA%E5%88%B6/" rel="tag">文明机制</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" rel="tag">架构设计</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" rel="tag">网络排障</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/" rel="tag">自动化测试</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" rel="tag">触发器</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" rel="tag">踩坑记录</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tag Cloud</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/AI%E8%84%9A%E6%9C%AC/" style="font-size: 10px;">AI脚本</a> <a href="/tags/AoE2-DE/" style="font-size: 20px;">AoE2:DE</a> <a href="/tags/Caddy/" style="font-size: 10px;">Caddy</a> <a href="/tags/Genie%E5%BC%95%E6%93%8E/" style="font-size: 10px;">Genie引擎</a> <a href="/tags/MSDF%E5%AD%97%E4%BD%93/" style="font-size: 10px;">MSDF字体</a> <a href="/tags/Mod%E5%BC%80%E5%8F%91/" style="font-size: 10px;">Mod开发</a> <a href="/tags/QA%E5%AE%A1%E8%AE%A1/" style="font-size: 10px;">QA审计</a> <a href="/tags/RustDesk/" style="font-size: 13.33px;">RustDesk</a> <a href="/tags/SLD%E6%A0%BC%E5%BC%8F/" style="font-size: 10px;">SLD格式</a> <a href="/tags/UI%E5%BC%80%E5%8F%91/" style="font-size: 10px;">UI开发</a> <a href="/tags/WebSocket/" style="font-size: 10px;">WebSocket</a> <a href="/tags/Wi-Fi/" style="font-size: 10px;">Wi-Fi</a> <a href="/tags/Windows/" style="font-size: 10px;">Windows</a> <a href="/tags/XS%E8%84%9A%E6%9C%AC/" style="font-size: 10px;">XS脚本</a> <a href="/tags/dat%E8%A7%A3%E6%9E%90/" style="font-size: 10px;">dat解析</a> <a href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" style="font-size: 10px;">工具链</a> <a href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" style="font-size: 10px;">工程化</a> <a href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" style="font-size: 13.33px;">成果总结</a> <a href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" style="font-size: 13.33px;">战国七雄</a> <a href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" style="font-size: 13.33px;">战役制作</a> <a href="/tags/%E6%96%87%E6%98%8E%E6%9C%BA%E5%88%B6/" style="font-size: 10px;">文明机制</a> <a href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" style="font-size: 10px;">架构设计</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" style="font-size: 13.33px;">网络排障</a> <a href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/" style="font-size: 10px;">自动化测试</a> <a href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" style="font-size: 10px;">触发器</a> <a href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" style="font-size: 16.67px;">踩坑记录</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">November 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/07/">July 2025</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">《帝国时代2：决定版》战国七雄模组复盘（成果篇上）：3+1 解耦架构、7 国文明与视听成果</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/">《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/">《帝国时代2：决定版》踩坑实录（一）：Genie VER 8.9 数据层的 7 个静默失效深坑</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/">《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

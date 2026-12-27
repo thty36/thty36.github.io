@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫 | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="用 Python 程序化生成 5 章战役（总计 297 个触发器、11,945 个地图单位、17 份 .per 剧本 AI、6 份嵌入式 XS 脚本），比手工在地图编辑器里点鼠标效率高出几个数量级，但也把 AoE2: DE 战役引擎里所有的隐藏雷区一次性全暴露了出来：  护送马车移交玩家后纹丝不动直接卡关； 弹一个剧情选项后聊天框每秒无限刷屏； 嵌入式 XS 莫名报 XS Error 0132 &#x2F;">
+<meta property="og:type" content="article">
+<meta property="og:title" content="《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫">
+<meta property="og:url" content="http://example.com/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="用 Python 程序化生成 5 章战役（总计 297 个触发器、11,945 个地图单位、17 份 .per 剧本 AI、6 份嵌入式 XS 脚本），比手工在地图编辑器里点鼠标效率高出几个数量级，但也把 AoE2: DE 战役引擎里所有的隐藏雷区一次性全暴露了出来：  护送马车移交玩家后纹丝不动直接卡关； 弹一个剧情选项后聊天框每秒无限刷屏； 嵌入式 XS 莫名报 XS Error 0132 &#x2F;">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-27T13:56:00.000Z">
+<meta property="article:modified_time" content="2026-12-27T14:13:05.121Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="AoE2:DE">
+<meta property="article:tag" content="战役制作">
+<meta property="article:tag" content="触发器">
+<meta property="article:tag" content="XS脚本">
+<meta property="article:tag" content="AI脚本">
+<meta property="article:tag" content="踩坑记录">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-aoe2de-pitfalls-campaign-triggers-xs-ai" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/" class="article-date">
+  <time class="dt-published" datetime="2026-12-27T13:56:00.000Z" itemprop="datePublished">2026-12-27</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/AoE2-Mod/">AoE2 Mod</a>►<a class="article-category-link" href="/categories/AoE2-Mod/%E8%B8%A9%E5%9D%91%E4%B8%8E%E6%8E%92%E9%9A%9C/">踩坑与排障</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>用 Python 程序化生成 5 章战役（总计 297 个触发器、11,945 个地图单位、17 份 <code>.per</code> 剧本 AI、6 份嵌入式 XS 脚本），比手工在地图编辑器里点鼠标效率高出几个数量级，但也把 AoE2: DE 战役引擎里所有的隐藏雷区一次性全暴露了出来：</p>
+<ul>
+<li>护送马车移交玩家后纹丝不动直接卡关；</li>
+<li>弹一个剧情选项后聊天框每秒无限刷屏；</li>
+<li>嵌入式 XS 莫名报 <code>XS Error 0132 / 0308</code>；</li>
+<li>AI 脚本写满规则却站在原地不造兵；</li>
+<li>玩家忘了在下拉框选 Data Mod，点开战役直接闪退桌面。</li>
+</ul>
+<p>这篇把战役层的 4 大类踩坑（触发器、XS、<code>.per</code> AI、未开数据包防崩）全部拆解清楚。</p>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>《战国七雄》AoE2: DE 模组开发复盘系列目录</strong></p>
+<ul>
+<li><strong>实现成果（上）</strong>：<a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">3+1 解耦架构、7 国文明与视听成果</a></li>
+<li><strong>实现成果（下）</strong>：<a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/">5 章史诗战役与全栈自研工程工具链</a></li>
+<li><strong>踩坑与排障（一）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/">数据层：Genie VER 8.9 <code>.dat</code> 7 个静默失效深坑</a></li>
+<li><strong>踩坑与排障（二）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/">美术、UI 与字体：SLDX v4、双格式图标、排位角标与 MSDF 中文缺字</a></li>
+<li><strong>踩坑与排障（三）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">战役、触发器、XS 与 AI：从永久冻结软锁到 ERR6002 与防崩守卫</a>（本文）</li>
+<li><strong>踩坑与排障（四）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-engineering-build-and-qa/">工程化与发布：UID 级联漂移、松散文件阴影与 3 层自动化审计</a></li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="一、战役触发器-6-大致命陷阱"><a href="#一、战役触发器-6-大致命陷阱" class="headerlink" title="一、战役触发器 6 大致命陷阱"></a>一、战役触发器 6 大致命陷阱</h2><p>下面这 6 个坑，踩中任意一个都足以让玩家卡关或游戏卡死：</p>
+<table>
+<thead>
+<tr>
+<th>陷阱</th>
+<th>游戏内表现</th>
+<th>真实根因与安全替代方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. 对可移动单位用 <code>FREEZE_OBJECT</code></strong></td>
+<td>剧情马车&#x2F;渡船移交给玩家后<strong>永远走不动</strong>，护送关直接软锁</td>
+<td>AoE2: DE 的 <code>FREEZE_OBJECT</code> 是<strong>永久冻结</strong>，<code>CHANGE_OWNERSHIP</code> 和 <code>TASK_OBJECT</code> 都不会解冻！<code>FREEZE_OBJECT</code> 只能用在永远不动的纯装饰 NPC 上；待命马车&#x2F;船只&#x2F;友军必须改用 <code>NO_ATTACK_STANCE</code>（或 <code>STAND_GROUND</code>）+ <code>Immobile AI</code></td>
+</tr>
+<tr>
+<td><strong>2. <code>looping=True</code> 配 <code>DECISION_TRIGGERED</code></strong></td>
+<td>玩家点完一个剧情选项后，聊天框&#x2F;剧情效果每秒无限刷屏</td>
+<td><code>decision_triggered(id, opt)</code> 一旦点选便<strong>永久保持为真</strong>！严禁在循环触发器里使用决策条件，一律用非循环互斥触发器链（可选附一条非循环超时兜底触发器）</td>
+</tr>
+<tr>
+<td><strong>3. 无 <code>TIMER</code> 的循环触发器</strong></td>
+<td>进图瞬间卡死或「未响应」</td>
+<td><code>looping=True</code> 且没有 <code>ConditionId.TIMER (timer &gt;= 1)</code> 时，引擎会在单帧内无限次重评估！每一条循环触发器必须硬性带 <code>timer &gt;= 1</code></td>
+</tr>
+<tr>
+<td><strong>4. <code>change_view(scroll=1)</code> 与难度 <code>-1</code></strong></td>
+<td>过场平滑移镜偶尔锁死玩家镜头；难度分支不触发</td>
+<td>所有 <code>change_view</code> 一律强制 <code>scroll=0</code>（瞬切镜头）；难度触发器显式创建 <code>EASIEST / STANDARD / MODERATE / HARD / HARDEST</code> 全部 5 档，绝不用 <code>-1</code> 哨兵</td>
+</tr>
+<tr>
+<td><strong>5. 静默失效的效果参数</strong></td>
+<td>变身没生效、科技没点亮、英雄传送没动静</td>
+<td>3 个高频漏配：① <code>REPLACE_OBJECT</code> 的 <code>target_player</code> 必须等于 <code>source_player</code>；② <code>RESEARCH_TECHNOLOGY</code> 漏设 <code>force_research_technology=1</code> 会受资源&#x2F;前提拦截；③ 当 <code>selected_object_ids</code> 为空、改用 <code>object_list_unit_id</code> 时，默认 <code>area=(-1,-1,-1,-1)</code> 会让 <code>CHANGE_OWNERSHIP</code> &#x2F; <code>TELEPORT_OBJECT</code> &#x2F; <code>TASK_OBJECT</code> &#x2F; <code>ATTACK_MOVE</code> 静默空转，<strong>必须显式填区域框（唯一英雄填全图 <code>0, 0, ms-1, ms-1</code>）</strong></td>
+</tr>
+<tr>
+<td><strong>6. 地图城门方向、建筑风格与中立外交</strong></td>
+<td>城门横插在城墙里穿不过、建筑外观跑偏、箭塔乱射中立百姓</td>
+<td>① 城门朝向与城墙轴线强绑定：<code>const-Y</code> 城墙只能用 <code>63 / 64 / 789</code>，<code>const-X</code> 城墙只能用 <code>85 / 88 / 793</code>，用错直接转 90° 堵路；② 玩家 <code>architecture_set</code> 必须等于 <code>civilization</code>，否则建筑外观被覆盖；③ 各方对中立阵营 P7 外交必须设为 <code>ALLY(0)</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="二、XS-脚本编译器-5-条铁律（根治-default0-xs-弹窗报错）"><a href="#二、XS-脚本编译器-5-条铁律（根治-default0-xs-弹窗报错）" class="headerlink" title="二、XS 脚本编译器 5 条铁律（根治 default0.xs 弹窗报错）"></a>二、XS 脚本编译器 5 条铁律（根治 <code>default0.xs</code> 弹窗报错）</h2><p>AoE2: DE 场景里嵌入的 XS 编译器比现代语言挑剔得多，稍微不注意就在进图瞬间弹出 <code>default0.xs</code> 错误框（典型如 <code>XS Error 0132</code> 和 <code>XS Error 0308</code>）。实测踩出的 5 条铁律：</p>
+<ol>
+<li><strong>嵌入前必须剥离所有 <code>//</code> 单行注释</strong><br>AoE2: DE 读取触发器里的 XS 文本时会把脚本压平处理，哪怕只留了一行 <code>// 注释</code>，它后面的整段脚本都可能被一锅端注掉导致花括号不匹配！</li>
+<li><strong>禁止一元 <code>!</code> 运算符</strong><br>对变量或表达式写 <code>!flag</code> 可能触发解析异常，统一改写为 <code>flag == false</code> 或 <code>flag != 1</code>。</li>
+<li><strong>禁止对变量使用一元负号 <code>-</code></strong><br>写 <code>-amt</code> 直接报 <code>XS Error 0308</code>！必须显式写成 <code>0.0 - amt</code> 或 <code>0 - x</code>。</li>
+<li><strong>禁止把资源关键字当函数参数或变量名</strong><br>千万不要把参数命名为 <code>food</code>、<code>wood</code>、<code>gold</code> 或 <code>stone</code>——XS 会报极其迷惑的 <code>XS Error 0132: &#39;food&#39; is a bad function</code>！全部改用 <code>amtFood</code>、<code>amtWood</code>、<code>amtGold</code>、<code>amtStone</code>。</li>
+<li><strong>用 <code>xsEffectAmount</code> 操作资源</strong><br>不要调用失效或受限的旧接口，统一使用 <code>xsEffectAmount(1, resId, 1, amount, playerId)</code>（<code>1 = cModResource</code>，<code>op 1 = add</code>，<code>op 0 = set</code>）。</li>
+</ol>
+<hr>
+<h2 id="三、定制-per-剧本-AI-的-4-类隐藏故障"><a href="#三、定制-per-剧本-AI-的-4-类隐藏故障" class="headerlink" title="三、定制 .per 剧本 AI 的 4 类隐藏故障"></a>三、定制 <code>.per</code> 剧本 AI 的 4 类隐藏故障</h2><p>5 章战役共编写了 17 份风格各异的敌我 <code>.per</code> 剧本 AI（白起、王翦攻城、李信水陆两军、齐国渤海舰队等），踩过 4 个非常隐蔽的 AI 坑：</p>
+<ol>
+<li><strong>单条 <code>defrule</code> 超过 15 个顶层元素 → <code>ERR6002</code> 整份脚本瘫痪</strong><br>这是 AoE2 AI 引擎的硬上限：一条 <code>defrule</code> 里条件 + 动作的顶层括号块总数超过 15，引擎报 <code>ERR6002</code> 并直接终止解析整份 <code>.per</code>，AI 全场挂机。我们的工程红线是严控 <code>&lt;= 12</code> 个，并在校验器里把 <code>&gt; 15</code> 设为直接阻断构建的硬门禁。</li>
+<li><strong>AI 死磕「本文明已禁用」的科技或兵种</strong><br>替换 7 国文明槽位后，每个战国文明的禁用科技树与原版完全不同。如果给一个禁用了畜牧业、大型战舰或骑士线的战国 AI 写了 <code>ri-husbandry</code>、<code>ri-galleon</code> 或 <code>(train knight-line)</code>，就会变成死规则甚至卡住后续研究链；漏写前置科技（如直接研 <code>ri-chain-barding</code> 却没写 <code>ri-scale-barding</code>）同理。</li>
+<li><strong>升级精锐特色兵后没写 <code>(train elite_u)</code> → 帝王时代直接停产</strong><br>这是最隐蔽的 AI 坑之一：AI 在城堡时代靠 <code>(train qin-ruishi)</code> 出兵很积极，一到帝王时代研究了 <code>ri-qin-euu</code> 升级精锐后，如果脚本里没补一条 <code>(train qin-eruishi)</code>，AI 的城堡就彻底停工了！</li>
+<li><strong>围城压力下 AI 偶尔卡住不造城堡特色兵</strong><br>AoE2: DE 原生 AI 在高强度交火时偶尔陷入队列卡死。最终采用「<code>.per</code> AI 主控 + XS 扣费兜底刷兵」的双保险方案——并且校验器会检查每一个 <code>create_object</code> 刷兵坐标，确保绝不刷在建筑占地内，也不会把陆军刷进水里或把船刷到陆地上。</li>
+</ol>
+<hr>
+<h2 id="四、高光解决方案：未开数据包防崩守卫-apply-datamod-guard"><a href="#四、高光解决方案：未开数据包防崩守卫-apply-datamod-guard" class="headerlink" title="四、高光解决方案：未开数据包防崩守卫 (apply_datamod_guard)"></a>四、高光解决方案：未开数据包防崩守卫 (<code>apply_datamod_guard</code>)</h2><h3 id="遇到的问题"><a href="#遇到的问题" class="headerlink" title="遇到的问题"></a>遇到的问题</h3><p>自定义战役依赖 <code>Seven_Warring_States_Data</code>（新增了 7 国特色兵和 13 位独立 3D 英雄，单位 ID 全部 <code>&gt;= 2750</code>）。但 AoE2: DE 无法在 <code>.aoe2campaign</code> 里强制绑定 Data Mod——只要玩家在自定义战役界面<strong>忘了从下拉框选中 Data Mod</strong>，直接点「开始游戏」：</p>
+<ul>
+<li>引擎会加载原版 <code>empires2_x2_p1.dat</code>（只有 <code>2750</code> 个单位槽位）；</li>
+<li>随后读取场景地图里预置的 <code>UID &gt;= 2750</code> 英雄与特色兵，直接越界读写 <code>master_objects[]</code>，<strong>瞬间堆损坏闪退回桌面</strong>，玩家甚至不知道自己忘了选数据包！</li>
+</ul>
+<h3 id="解法设计（自动后处理重写-XS-运行时探测）"><a href="#解法设计（自动后处理重写-XS-运行时探测）" class="headerlink" title="解法设计（自动后处理重写 + XS 运行时探测）"></a>解法设计（自动后处理重写 + XS 运行时探测）</h3><p>在 <code>campaigns/common/campaign_builder.py</code> 里实现了一个通用的场景后处理函数 <code>apply_datamod_guard()</code>，对全部 5 章场景自动执行 4 步转换：</p>
+<ol>
+<li><strong>清零地图预置自定义单位</strong>：把 <code>unit_manager.units</code> 里所有 <code>unit_const &gt;= 2750</code> 的单位全部抽离出来，记录它们的 <code>(玩家, UID, x, y, 朝向)</code> 清单。这样场景文件本身只包含原版安全单位，不选 Data Mod 也能 100% 稳定加载不闪退。</li>
+<li><strong>自动重写触发器引用</strong>：<ul>
+<li>原本指向被抽离单位 <code>reference_id</code> 的触发条件自动重写：<code>DESTROY_OBJECT</code> → <code>OWN_FEWER_OBJECTS(uid, qty=0)</code>，<code>BRING_OBJECT_TO_AREA</code> → <code>OBJECTS_IN_AREA(uid, qty=1)</code>。</li>
+<li>原本通过 <code>selected_object_ids</code> 操作英雄&#x2F;特色兵的触发效果自动改写为 <code>object_list_unit_id + 安全区域框</code>（1-of-1 唯一英雄强制使用全图区域 <code>(0, 0, ms-1, ms-1)</code>，避开上文陷阱 #5 的空区域静默失效）。</li>
+</ul>
+</li>
+<li><strong>开局 <code>t=0</code> XS 探针检测</strong>：Data Mod 专门在 7 个战国文明里把自定义资源槽 <code>Res[578]</code>（<code>RES_WS_DATAMOD_MARKER</code>）置为 <code>1.0</code>（全部 56 个原版文明保持 <code>0.0</code>）。开局 <code>00_Guard_Detect_DataMod</code> 调用 XS 函数 <code>swsDetectDataMod()</code> 读取 <code>Res[578]</code> 并写入触发变量 <code>TV_DATAMOD_OK</code>。</li>
+<li><strong>双分支安全启动</strong>：<ul>
+<li><strong><code>TV_DATAMOD_OK == 1</code>（已正确加载 Data Mod）</strong>：<code>00_Guard_Spawn_CustomUnits</code> 立刻按精确坐标和朝向在原地生成全部被抽离的 3D 英雄与特色兵，并激活正片全部触发器，玩家几乎无感知。</li>
+<li><strong><code>TV_DATAMOD_OK == 0</code>（忘记选择 Data Mod）</strong>：跳过所有自定义单位生成与正片触发器，弹出 <strong>60 秒顶部横幅 + 聊天提示 + 模态确认框</strong>，清晰告知玩家返回勾选 <code>Seven Warring States - Data Mod</code>，全程 <strong>0 崩溃</strong>！</li>
+</ul>
+</li>
+</ol>
+<p>同时注意一个细节：这 5 条守卫触发器是<strong>追加在触发器列表末尾</strong>的，这样不会导致正片里任何已有的 <code>trigger_id</code> 编号发生偏移。</p>
+<hr>
+<p>最后一篇进入<strong>工程化与发布层</strong>：讲清楚大型 Mod 里最致命的「自定义 UID 级联漂移」、本地松散文件阴影覆盖、Windows Python 子进程权限坑，以及最终把全部坑焊死在门外的 <strong>3 层自动化取证审计体系</strong>。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/" data-id="cmy5xhv9r0001lkurb0ka5til" data-title="《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AI%E8%84%9A%E6%9C%AC/" rel="tag">AI脚本</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AoE2-DE/" rel="tag">AoE2:DE</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/XS%E8%84%9A%E6%9C%AC/" rel="tag">XS脚本</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" rel="tag">战役制作</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" rel="tag">触发器</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" rel="tag">踩坑记录</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/27/aoe2de-pitfalls-engineering-build-and-qa/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">《帝国时代2：决定版》踩坑实录（四）：UID 级联漂移、松散文件阴影与 3 层自动化取证审计</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Categories</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/">AoE2 Mod</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/%E5%AE%9E%E7%8E%B0%E6%88%90%E6%9E%9C/">实现成果</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/%E8%B8%A9%E5%9D%91%E4%B8%8E%E6%8E%92%E9%9A%9C/">踩坑与排障</a></li></ul></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tags</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI%E8%84%9A%E6%9C%AC/" rel="tag">AI脚本</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AoE2-DE/" rel="tag">AoE2:DE</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Caddy/" rel="tag">Caddy</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Genie%E5%BC%95%E6%93%8E/" rel="tag">Genie引擎</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/MSDF%E5%AD%97%E4%BD%93/" rel="tag">MSDF字体</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Mod%E5%BC%80%E5%8F%91/" rel="tag">Mod开发</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/QA%E5%AE%A1%E8%AE%A1/" rel="tag">QA审计</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/RustDesk/" rel="tag">RustDesk</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SLD%E6%A0%BC%E5%BC%8F/" rel="tag">SLD格式</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/UI%E5%BC%80%E5%8F%91/" rel="tag">UI开发</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/WebSocket/" rel="tag">WebSocket</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Wi-Fi/" rel="tag">Wi-Fi</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Windows/" rel="tag">Windows</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XS%E8%84%9A%E6%9C%AC/" rel="tag">XS脚本</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/dat%E8%A7%A3%E6%9E%90/" rel="tag">dat解析</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" rel="tag">工具链</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" rel="tag">工程化</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" rel="tag">成果总结</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" rel="tag">战国七雄</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" rel="tag">战役制作</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E6%98%8E%E6%9C%BA%E5%88%B6/" rel="tag">文明机制</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" rel="tag">架构设计</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" rel="tag">网络排障</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/" rel="tag">自动化测试</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" rel="tag">触发器</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" rel="tag">踩坑记录</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tag Cloud</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/AI%E8%84%9A%E6%9C%AC/" style="font-size: 10px;">AI脚本</a> <a href="/tags/AoE2-DE/" style="font-size: 20px;">AoE2:DE</a> <a href="/tags/Caddy/" style="font-size: 10px;">Caddy</a> <a href="/tags/Genie%E5%BC%95%E6%93%8E/" style="font-size: 10px;">Genie引擎</a> <a href="/tags/MSDF%E5%AD%97%E4%BD%93/" style="font-size: 10px;">MSDF字体</a> <a href="/tags/Mod%E5%BC%80%E5%8F%91/" style="font-size: 10px;">Mod开发</a> <a href="/tags/QA%E5%AE%A1%E8%AE%A1/" style="font-size: 10px;">QA审计</a> <a href="/tags/RustDesk/" style="font-size: 13.33px;">RustDesk</a> <a href="/tags/SLD%E6%A0%BC%E5%BC%8F/" style="font-size: 10px;">SLD格式</a> <a href="/tags/UI%E5%BC%80%E5%8F%91/" style="font-size: 10px;">UI开发</a> <a href="/tags/WebSocket/" style="font-size: 10px;">WebSocket</a> <a href="/tags/Wi-Fi/" style="font-size: 10px;">Wi-Fi</a> <a href="/tags/Windows/" style="font-size: 10px;">Windows</a> <a href="/tags/XS%E8%84%9A%E6%9C%AC/" style="font-size: 10px;">XS脚本</a> <a href="/tags/dat%E8%A7%A3%E6%9E%90/" style="font-size: 10px;">dat解析</a> <a href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" style="font-size: 10px;">工具链</a> <a href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" style="font-size: 10px;">工程化</a> <a href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" style="font-size: 13.33px;">成果总结</a> <a href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" style="font-size: 13.33px;">战国七雄</a> <a href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" style="font-size: 13.33px;">战役制作</a> <a href="/tags/%E6%96%87%E6%98%8E%E6%9C%BA%E5%88%B6/" style="font-size: 10px;">文明机制</a> <a href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" style="font-size: 10px;">架构设计</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" style="font-size: 13.33px;">网络排障</a> <a href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/" style="font-size: 10px;">自动化测试</a> <a href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" style="font-size: 10px;">触发器</a> <a href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" style="font-size: 16.67px;">踩坑记录</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">November 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/07/">July 2025</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">《帝国时代2：决定版》战国七雄模组复盘（成果篇上）：3+1 解耦架构、7 国文明与视听成果</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/">《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/">《帝国时代2：决定版》踩坑实录（一）：Genie VER 8.9 数据层的 7 个静默失效深坑</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/">《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链 | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="在成果篇（上）里介绍了《战国七雄》的 3+1 解耦架构、7 国文明机制和 3D&#x2F;语音成果。这一篇整理另外两项核心产出：  **5 章完整原创史诗战役《战国七雄 · 易水寒歌（含序章 长平血战）》**的关卡设计与剧情实现； 支撑整个项目从 .dat 二进制、3D SLD 渲染、MSDF 字体、战役组装到 3 层取证审计的全栈自研工程工具链。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链">
+<meta property="og:url" content="http://example.com/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="在成果篇（上）里介绍了《战国七雄》的 3+1 解耦架构、7 国文明机制和 3D&#x2F;语音成果。这一篇整理另外两项核心产出：  **5 章完整原创史诗战役《战国七雄 · 易水寒歌（含序章 长平血战）》**的关卡设计与剧情实现； 支撑整个项目从 .dat 二进制、3D SLD 渲染、MSDF 字体、战役组装到 3 层取证审计的全栈自研工程工具链。">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/images/aoe2/sws-campaign-cover.jpg">
+<meta property="article:published_time" content="2026-12-27T13:59:00.000Z">
+<meta property="article:modified_time" content="2026-12-27T14:11:11.831Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="AoE2:DE">
+<meta property="article:tag" content="战役制作">
+<meta property="article:tag" content="战国七雄">
+<meta property="article:tag" content="成果总结">
+<meta property="article:tag" content="工具链">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/images/aoe2/sws-campaign-cover.jpg">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-aoe2de-warring-states-campaign-and-toolchain" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/" class="article-date">
+  <time class="dt-published" datetime="2026-12-27T13:59:00.000Z" itemprop="datePublished">2026-12-27</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/AoE2-Mod/">AoE2 Mod</a>►<a class="article-category-link" href="/categories/AoE2-Mod/%E5%AE%9E%E7%8E%B0%E6%88%90%E6%9E%9C/">实现成果</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>在<a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">成果篇（上）</a>里介绍了《战国七雄》的 3+1 解耦架构、7 国文明机制和 3D&#x2F;语音成果。这一篇整理另外两项核心产出：</p>
+<ol>
+<li>**5 章完整原创史诗战役《战国七雄 · 易水寒歌（含序章 长平血战）》**的关卡设计与剧情实现；</li>
+<li><strong>支撑整个项目从 <code>.dat</code> 二进制、3D SLD 渲染、MSDF 字体、战役组装到 3 层取证审计的全栈自研工程工具链</strong>。</li>
+</ol>
+<span id="more"></span>
+
+<blockquote>
+<p><strong>《战国七雄》AoE2: DE 模组开发复盘系列目录</strong></p>
+<ul>
+<li><strong>实现成果（上）</strong>：<a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">3+1 解耦架构、7 国文明与视听成果</a></li>
+<li><strong>实现成果（下）</strong>：<a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/">5 章史诗战役与全栈自研工程工具链</a>（本文）</li>
+<li><strong>踩坑与排障（一）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/">数据层：Genie VER 8.9 <code>.dat</code> 7 个静默失效深坑</a></li>
+<li><strong>踩坑与排障（二）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/">美术、UI 与字体：SLDX v4、双格式图标、排位角标与 MSDF 中文缺字</a></li>
+<li><strong>踩坑与排障（三）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">战役、触发器、XS 与 AI：从永久冻结软锁到 ERR6002 与防崩守卫</a></li>
+<li><strong>踩坑与排障（四）</strong>：<a href="/2026/12/27/aoe2de-pitfalls-engineering-build-and-qa/">工程化与发布：UID 级联漂移、松散文件阴影与 3 层自动化审计</a></li>
+</ul>
+</blockquote>
+<p><img src="/images/aoe2/sws-campaign-cover.jpg" alt="战国七雄战役封面"></p>
+<h2 id="一、5-章史诗战役《战国七雄-·-易水寒歌》完整成果"><a href="#一、5-章史诗战役《战国七雄-·-易水寒歌》完整成果" class="headerlink" title="一、5 章史诗战役《战国七雄 · 易水寒歌》完整成果"></a>一、5 章史诗战役《战国七雄 · 易水寒歌》完整成果</h2><p>整部战役最终打包为标准 AoE2: DE <code>v2.00</code> 战役容器 <code>SWS_Song_Of_Yi_River.aoe2campaign</code>（同时导出 5 份可独立打开的单人 <code>v1.58</code> 场景），涵盖公元前 260 年长平之战到秦灭燕的完整战国终幕。5 章全部由 Python 脚手架程序化生成地形、建筑、兵力、触发器、嵌入式 XS 脚本与定制 <code>.per</code> AI。</p>
+<table>
+<thead>
+<tr>
+<th>章节</th>
+<th>视角文明</th>
+<th>地图尺寸</th>
+<th align="right">触发器数</th>
+<th align="right">地图单位数</th>
+<th>核心玩法与多分支设计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>序章 · 长平血战：丹水悲歌</strong></td>
+<td>赵国</td>
+<td><code>220×220</code></td>
+<td align="right">60</td>
+<td align="right">1,620</td>
+<td>百里石长城坚壁守丹水；廉颇 &#x2F; 赵括 &#x2F; 白起 &#x2F; 冯亭 4 位独立 3D 英雄；邯郸易帅史实&#x2F;架空双线抉择；反间密探 &#x2F; 解救冯亭 &#x2F; 齐国借粮 &#x2F; 焚毁河内 4 条支线；故关粮道 vs 绝粮危机；双结局（决胜丹水 &#x2F; 突围故关）</td>
+</tr>
+<tr>
+<td><strong>第一章 · 樊首督亢：易水寒歌</strong></td>
+<td>燕国</td>
+<td><code>180×180</code></td>
+<td align="right">41</td>
+<td align="right">1,708</td>
+<td>樊於期庄园多线抉择、徐夫人铸毒匕、护送首级车与督亢地图车至易水渡口、高渐离击筑送别演出</td>
+</tr>
+<tr>
+<td><strong>第二章 · 图穷易水：荆轲刺秦</strong></td>
+<td>燕国</td>
+<td><code>200×200</code></td>
+<td align="right">86</td>
+<td align="right">5,124</td>
+<td>护卫入咸阳、贿赂蒙嘉、殿外随从拦截限流、距离触发「图穷匕见」（使者形态实时替换为持匕刺客形态），双分支结局（易水死守 &#x2F; 刺秦反攻）</td>
+</tr>
+<tr>
+<td><strong>第三章 · 易水血战：退保辽东</strong></td>
+<td>燕国</td>
+<td><code>200×200</code></td>
+<td align="right">59</td>
+<td align="right">1,847</td>
+<td>雪原大撤退、5 波共 10 辆王室辎重车护送、李信雪地伏击与王翦攻城双线压迫、双胜利路线</td>
+</tr>
+<tr>
+<td><strong>第四章 · 辽东绝唱：海陆终局</strong></td>
+<td>燕国</td>
+<td><code>220×220</code></td>
+<td align="right">51</td>
+<td align="right">1,646</td>
+<td>燕齐赵秦渤海湾海陆 4 国混战、结盟齐国唤出田单火牛与楼船舰队协同破局、双大结局</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td>2 国视角</td>
+<td>5 张定制地图</td>
+<td align="right"><strong>297</strong></td>
+<td align="right"><strong>11,945</strong></td>
+<td><strong>13 位独立 3D 战役英雄 + 17 套定制 <code>.per</code> AI + 6 份 XS 脚本</strong></td>
+</tr>
+</tbody></table>
+<h3 id="战役设计层面落地的-4-项关键体验标准"><a href="#战役设计层面落地的-4-项关键体验标准" class="headerlink" title="战役设计层面落地的 4 项关键体验标准"></a>战役设计层面落地的 4 项关键体验标准</h3><ol>
+<li><strong>13 位独立 3D 英雄零复用</strong>：荆轲（刺客&#x2F;使者双形态）、嬴政、王翦、太子丹、樊於期、李信、赵嘉、王贲、廉颇、赵括、白起、冯亭全部拥有独立 3D 模型（idle&#x2F;walk&#x2F;attack&#x2F;death&#x2F;decay）、专属 256px 头像图标，且在 63 个文明中保持 <code>enabled=0</code>，遭遇战零泄露。</li>
+<li><strong>开局 5 秒信息清晰</strong>：每章 <code>t=0</code> 即时切镜（<code>scroll=0</code>）、弹出肖像提示、亮起常驻目标栏并在小地图打信号；摧毁&#x2F;占领类目标一律指向带旗帜的明确地标建筑，避免全图找散落民房。</li>
+<li><strong>五档难度全覆盖</strong>：每章显式配置 <code>EASIEST / STANDARD / MODERATE / HARD / HARDEST</code> 五档难度逻辑，并配合专属 <code>.per</code> 剧本 AI（如白起、王翦、王翦攻城、李信骑兵&#x2F;水师、齐国渤海舰队、赵嘉殿后等 17 份脚本）。</li>
+<li><strong>未开数据包防崩守卫 (<code>apply_datamod_guard</code>)</strong>：自动抽离全图自定义单位并在开局由 XS 检测 Data Mod 标记——忘了在下拉框选 Data Mod 也不会闪退，而是安全弹出 60 秒横幅与对话引导（技术原理见<a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">战役排障篇</a>）。</li>
+</ol>
+<hr>
+<h2 id="二、全栈自研工程工具链成果"><a href="#二、全栈自研工程工具链成果" class="headerlink" title="二、全栈自研工程工具链成果"></a>二、全栈自研工程工具链成果</h2><p>为了让 7 个文明、223 个 SLD、448 条文本和 5 章战役能够<strong>随时改需求、随时一键重编、零手工回归风险</strong>，整个项目沉淀出 6 套核心自研工具链（总计近 5 万行代码）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line">[设计文档 docs/ &amp; campaigns/*.md]</span><br><span class="line">          │</span><br><span class="line">          ▼</span><br><span class="line">┌──────────────────────────────┐     ┌──────────────────────────────────┐</span><br><span class="line">│ 1. Genie VER 8.9 二进制引擎  │     │ 2. C# 3D 软光栅 PBR &amp; SLD 工具链 │</span><br><span class="line">│    genie_v89.py (1,043 行)   │     │    WsV2Core / WsHeroModels /     │</span><br><span class="line">│    build_ws_mod.py           │     │    WsBuildingSldCompiler (20.9k) │</span><br><span class="line">└──────────────┬───────────────┘     └────────────────┬─────────────────┘</span><br><span class="line">               │ 产出 .dat + build_manifest.json       │ 产出 223 SLDs + 图标 + 徽章</span><br><span class="line">               ▼                                      ▼</span><br><span class="line">┌───────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 3. UI、科技树、Wwise 语音与 MSDF 中文字库管线                         │</span><br><span class="line">│    build_ws_ui_and_techtrees.py + build_ws_font_patch.py              │</span><br><span class="line">└──────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                   │</span><br><span class="line">                                   ▼</span><br><span class="line">┌───────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 4. 5 章战役程序化构建器 (campaigns/build_all_campaigns.py)            │</span><br><span class="line">│    地形绘制 + AI/XS 清单同步 + 防崩守卫注入 + v2.00 战役打包          │</span><br><span class="line">└──────────────────────────────────┬────────────────────────────────────┘</span><br><span class="line">                                   │</span><br><span class="line">                                   ▼</span><br><span class="line">┌───────────────────────────────────────────────────────────────────────┐</span><br><span class="line">│ 5. 部署打包 &amp; 3 层零信任自动化验收流水线                              │</span><br><span class="line">│    Tier 1: verify_ws_mod.py                                           │</span><br><span class="line">│    Tier 2: verify_all_campaigns.py (5 章 × 13 门禁 G1–G13)            │</span><br><span class="line">│    Tier 3: audit_ws_deep_bugs.py (不动点可达性 + 跨模组取证 + BFS)    │</span><br><span class="line">└───────────────────────────────────────────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+
+<h3 id="各工具模块亮点"><a href="#各工具模块亮点" class="headerlink" title="各工具模块亮点"></a>各工具模块亮点</h3><ol>
+<li><strong>零依赖 Genie <code>VER 8.9</code> 二进制编解码库 (<code>genie_v89.py</code>)</strong><ul>
+<li>直接对照官方 <code>Tools_Builds/docs/Source.7z</code> 中的 <code>genieutils</code> C++ 源码实现，仅依赖 Python 标准库 <code>struct</code> + <code>zlib</code>。</li>
+<li>精确支持 <code>GV_C32</code> 结构（69 字节 <code>Task</code>、效果指令、训练&#x2F;研究位点、建筑 <code>InitiatesTechnology</code> 原始字节读写等），让所有文明修改都成为<strong>可读、可复现、可 diff 的声明式 Python 补丁</strong>。</li>
+</ul>
+</li>
+<li><strong>C# 程序化 3D 软光栅渲染与位精确 SLDX v4 编译器（20 个 <code>.cs</code> 文件，20,908 行）</strong><ul>
+<li>无需 Blender 人工逐帧渲染：通过 Catmull-Rom 样条扫描、256×256 程序化扎甲&#x2F;凤纹&#x2F;战马皮毛材质、GGX 微表面 PBR、切线空间法线贴图、SSAO 与体积火焰通道，直接批处理渲染多方向动作帧并一步编码为 AoE2: DE 原生 <strong>SLDX v4</strong>。</li>
+<li>建筑编译器 <code>WsBuildingSldCompiler.cs</code> 与补丁工具 <code>patch_sld_hitmask.py</code> 实现了完整的 <strong>5 层 SLDX v4（<code>ftype=0x1F</code>）</strong>：主图 BC1（<code>0x01</code>）+ 阴影 BC4（<code>0x02</code>）+ 1-bit 4×4 像素命中遮罩（<code>0x04</code>）+ 战损焦痕 BC1（<code>0x08</code>）+ 玩家色旗帜 BC4（<code>0x10</code>），并内置像素级往返解码校验。</li>
+</ul>
+</li>
+<li><strong>动态 Wwise <code>AKPK</code> 语音提取器</strong><ul>
+<li>零硬编码文件偏移，直接解析原版 <code>Base.pck</code> 的 <code>AKPK</code> 表头与 <code>Base_SFX.bnk</code> 的 <code>DIDX</code>&#x2F;<code>DATA</code> 块，按需缓存 58 条普通话 <code>.wem</code> 与中文主题曲，并自动做 <code>RIFF/WAVE</code> 校验及原版 ID 碰撞审计。</li>
+</ul>
+</li>
+<li><strong>MSDF 中文字库无损补丁器 (<code>build_ws_font_patch.py</code>)</strong><ul>
+<li>用 <code>fontTools</code> 展平 <code>MicrosoftYaHei.ttf</code> 二次&#x2F;三次贝塞尔轮廓（弦误差 <code>&lt; 0.02px</code>），计算精确标定的有向距离场（SDF），动态打包进 <code>combined</code> &#x2F; <code>combined_sansserif</code> 第 6 页（Page 5）的底部空区域，同步重算 1–11 级 Mipmap，原版 7,733+ 有效字形一比特不改。</li>
+</ul>
+</li>
+<li><strong>单一真值源 <code>build_manifest.json</code> + 一键重编脚本</strong><ul>
+<li><code>.dat</code> 编译完成后输出 <code>build_manifest.json</code>，统一记录全部自定义单位、英雄、科技、图形 ID。所有 UI、战役、<code>.per</code> AI、<code>.xs</code> 脚本自动从该清单同步常量，彻底消灭手工同步 ID 的人为失误。</li>
+</ul>
+</li>
+<li><strong>3 层自动化验收体系与可复用工程手册</strong><ul>
+<li>把每次实机踩坑都固化成了永久自动回归测试（Tier 1 结构校验 + Tier 2 13 门禁 + Tier 3 跨模组取证与 BFS 地图寻路校验），并将整套工程经验沉淀为可跨项目复用的 AoE2: DE Mod 开发方法论文档（含「先出设计文档再编码」工作流门禁与 4 份领域避坑参考手册）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<p>上面两篇讲完了「做成了什么」。从下一篇开始进入<strong>踩坑与排障</strong>专题，按数据层、美术与字体层、战役脚本层、工程化与发布层四个维度，把开发过程中遇到的所有隐蔽 Bug、根因分析和实测有效的解法逐一摊开。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://example.com/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/" data-id="cmy5xhv9w000blkur2o0rehee" data-title="《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/AoE2-DE/" rel="tag">AoE2:DE</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" rel="tag">工具链</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" rel="tag">成果总结</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" rel="tag">战国七雄</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" rel="tag">战役制作</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+    <a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          《帝国时代2：决定版》战国七雄模组复盘（成果篇上）：3+1 解耦架构、7 国文明与视听成果
+        
+      </div>
+    </a>
+  
+  
+    <a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">《帝国时代2：决定版》踩坑实录（一）：Genie VER 8.9 数据层的 7 个静默失效深坑</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Categories</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/">AoE2 Mod</a><ul class="category-list-child"><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/%E5%AE%9E%E7%8E%B0%E6%88%90%E6%9E%9C/">实现成果</a></li><li class="category-list-item"><a class="category-list-link" href="/categories/AoE2-Mod/%E8%B8%A9%E5%9D%91%E4%B8%8E%E6%8E%92%E9%9A%9C/">踩坑与排障</a></li></ul></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tags</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/AI%E8%84%9A%E6%9C%AC/" rel="tag">AI脚本</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/AoE2-DE/" rel="tag">AoE2:DE</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Caddy/" rel="tag">Caddy</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Genie%E5%BC%95%E6%93%8E/" rel="tag">Genie引擎</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/MSDF%E5%AD%97%E4%BD%93/" rel="tag">MSDF字体</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Mod%E5%BC%80%E5%8F%91/" rel="tag">Mod开发</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/QA%E5%AE%A1%E8%AE%A1/" rel="tag">QA审计</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/RustDesk/" rel="tag">RustDesk</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SLD%E6%A0%BC%E5%BC%8F/" rel="tag">SLD格式</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/UI%E5%BC%80%E5%8F%91/" rel="tag">UI开发</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/WebSocket/" rel="tag">WebSocket</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Wi-Fi/" rel="tag">Wi-Fi</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Windows/" rel="tag">Windows</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/XS%E8%84%9A%E6%9C%AC/" rel="tag">XS脚本</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/dat%E8%A7%A3%E6%9E%90/" rel="tag">dat解析</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" rel="tag">工具链</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" rel="tag">工程化</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" rel="tag">成果总结</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" rel="tag">战国七雄</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" rel="tag">战役制作</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%96%87%E6%98%8E%E6%9C%BA%E5%88%B6/" rel="tag">文明机制</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" rel="tag">架构设计</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" rel="tag">网络排障</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/" rel="tag">自动化测试</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" rel="tag">触发器</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" rel="tag">踩坑记录</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Tag Cloud</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/AI%E8%84%9A%E6%9C%AC/" style="font-size: 10px;">AI脚本</a> <a href="/tags/AoE2-DE/" style="font-size: 20px;">AoE2:DE</a> <a href="/tags/Caddy/" style="font-size: 10px;">Caddy</a> <a href="/tags/Genie%E5%BC%95%E6%93%8E/" style="font-size: 10px;">Genie引擎</a> <a href="/tags/MSDF%E5%AD%97%E4%BD%93/" style="font-size: 10px;">MSDF字体</a> <a href="/tags/Mod%E5%BC%80%E5%8F%91/" style="font-size: 10px;">Mod开发</a> <a href="/tags/QA%E5%AE%A1%E8%AE%A1/" style="font-size: 10px;">QA审计</a> <a href="/tags/RustDesk/" style="font-size: 13.33px;">RustDesk</a> <a href="/tags/SLD%E6%A0%BC%E5%BC%8F/" style="font-size: 10px;">SLD格式</a> <a href="/tags/UI%E5%BC%80%E5%8F%91/" style="font-size: 10px;">UI开发</a> <a href="/tags/WebSocket/" style="font-size: 10px;">WebSocket</a> <a href="/tags/Wi-Fi/" style="font-size: 10px;">Wi-Fi</a> <a href="/tags/Windows/" style="font-size: 10px;">Windows</a> <a href="/tags/XS%E8%84%9A%E6%9C%AC/" style="font-size: 10px;">XS脚本</a> <a href="/tags/dat%E8%A7%A3%E6%9E%90/" style="font-size: 10px;">dat解析</a> <a href="/tags/%E5%B7%A5%E5%85%B7%E9%93%BE/" style="font-size: 10px;">工具链</a> <a href="/tags/%E5%B7%A5%E7%A8%8B%E5%8C%96/" style="font-size: 10px;">工程化</a> <a href="/tags/%E6%88%90%E6%9E%9C%E6%80%BB%E7%BB%93/" style="font-size: 13.33px;">成果总结</a> <a href="/tags/%E6%88%98%E5%9B%BD%E4%B8%83%E9%9B%84/" style="font-size: 13.33px;">战国七雄</a> <a href="/tags/%E6%88%98%E5%BD%B9%E5%88%B6%E4%BD%9C/" style="font-size: 13.33px;">战役制作</a> <a href="/tags/%E6%96%87%E6%98%8E%E6%9C%BA%E5%88%B6/" style="font-size: 10px;">文明机制</a> <a href="/tags/%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/" style="font-size: 10px;">架构设计</a> <a href="/tags/%E7%BD%91%E7%BB%9C%E6%8E%92%E9%9A%9C/" style="font-size: 13.33px;">网络排障</a> <a href="/tags/%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%8B%E8%AF%95/" style="font-size: 10px;">自动化测试</a> <a href="/tags/%E8%A7%A6%E5%8F%91%E5%99%A8/" style="font-size: 10px;">触发器</a> <a href="/tags/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/" style="font-size: 16.67px;">踩坑记录</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/11/">November 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2025/07/">July 2025</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-warring-states-civs-and-architecture/">《帝国时代2：决定版》战国七雄模组复盘（成果篇上）：3+1 解耦架构、7 国文明与视听成果</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-warring-states-campaign-and-toolchain/">《帝国时代2：决定版》战国七雄模组复盘（成果篇下）：5 章史诗战役与全栈自研工程工具链</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-genie-dat-mechanics/">《帝国时代2：决定版》踩坑实录（一）：Genie VER 8.9 数据层的 7 个静默失效深坑</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-sld-ui-and-msdf-fonts/">《帝国时代2：决定版》踩坑实录（二）：SLDX v4 编码、排位纯净角标与 MSDF 中文缺字根治</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/27/aoe2de-pitfalls-campaign-triggers-xs-ai/">《帝国时代2：决定版》踩坑实录（三）：战役触发器死锁、XS 编译器怪癖、AI 排障与防崩守卫</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
